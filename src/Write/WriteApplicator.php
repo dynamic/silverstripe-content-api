@@ -780,7 +780,6 @@ class WriteApplicator
                 if (!in_array($key, $known, true)) {
                     $problems[] = [
                         'code' => ErrorCode::UNKNOWN_FIELD->value,
-                        'class' => $className,
                         'message' => sprintf('Relation "%s" has no extra field "%s".', $relation, $key),
                         'field' => sprintf('%s.extraFields.%s', $relation, $key),
                     ];

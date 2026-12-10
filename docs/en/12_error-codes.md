@@ -18,9 +18,15 @@ The module's own endpoints (`records/*`, batch, compositions) always send the en
 `UNKNOWN_CLASS` when the module can point at a likely cause, `ENV_FORBIDDEN`, and absent
 otherwise.
 
-An `UNKNOWN_FIELD` or `READONLY_FIELD` entry also carries `class`: the record's `ClassName` the
-field was checked against, so a caller can resolve that class's writable fields without guessing
-(#286).
+An `UNKNOWN_FIELD` or `READONLY_FIELD` entry raised against a record's own `fields` also carries
+`class`: the record's fully qualified `ClassName` (the value of `get_class()`, not a short
+`classRef`) that the field was checked against, so a caller can resolve that class's writable
+fields without guessing (#286). The same key appears on a lenient-mode `UNKNOWN_FIELD` warning
+under `warnings`, not only on `details`.
+
+It is deliberately absent from a relation's `extraFields` UNKNOWN_FIELD entry: that key is checked
+against the relation's join class's columns, so the owning record's class is not the class a
+caller would need to look up there.
 
 | Code | HTTP | Triggered by |
 |---|---|---|
