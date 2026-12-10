@@ -345,4 +345,24 @@ class WriteApplicatorTest extends SapphireTest
             $this->assertSame(ApiTestPolyObject::class, $details[0]['class']);
         }
     }
+
+    /**
+     * The lenient half of the same contract: under `api_unknown_fields: lenient`
+     * an unknown key is ignored with a warning instead of a 422, and that
+     * warning reaches the client through `warnings` — so it has to carry
+     * `class` too, exactly as the strict `details` entry does (#286).
+     */
+    public function testLenientUnknownFieldWarningAlsoCarriesTheRecordClass(): void
+    {
+        Config::modify()->set(ApiTestPolyObject::class, 'api_unknown_fields', 'lenient');
+        $applicator = WriteApplicator::create();
+
+        $applicator->applyFields(ApiTestPolyObject::create(), ['NoSuchField' => 'x'], []);
+
+        $warnings = $applicator->getWarnings();
+        $this->assertCount(1, $warnings);
+        $this->assertSame(ErrorCode::UNKNOWN_FIELD->value, $warnings[0]['code']);
+        $this->assertSame('NoSuchField', $warnings[0]['field']);
+        $this->assertSame(ApiTestPolyObject::class, $warnings[0]['class']);
+    }
 }
