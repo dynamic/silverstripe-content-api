@@ -18,6 +18,10 @@ The module's own endpoints (`records/*`, batch, compositions) always send the en
 `UNKNOWN_CLASS` when the module can point at a likely cause, `ENV_FORBIDDEN`, and absent
 otherwise.
 
+An `UNKNOWN_FIELD` or `READONLY_FIELD` entry also carries `class`: the record's `ClassName` the
+field was checked against, so a caller can resolve that class's writable fields without guessing
+(#286).
+
 | Code | HTTP | Triggered by |
 |---|---|---|
 | `UNAUTHENTICATED` | 401 | No token header, or `getOwner()` couldn't resolve a member from it |

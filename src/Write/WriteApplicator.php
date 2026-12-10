@@ -170,6 +170,7 @@ class WriteApplicator
                 $problems[] = [
                     'field' => $name,
                     'code' => ErrorCode::READONLY_FIELD->value,
+                    'class' => $className,
                     'message' => sprintf(
                         'Field "%s" can only be set via its relation ("%s") with an explicit class hint,'
                             . ' not directly.',
@@ -191,6 +192,7 @@ class WriteApplicator
                 $problems[] = [
                     'field' => $name,
                     'code' => ErrorCode::READONLY_FIELD->value,
+                    'class' => $className,
                     'message' => sprintf(
                         'Field "%s" is not writable via the content API.',
                         $name
@@ -204,6 +206,7 @@ class WriteApplicator
                     $problems[] = [
                         'field' => $name,
                         'code' => ErrorCode::UNKNOWN_FIELD->value,
+                        'class' => $className,
                         'message' => sprintf('Unknown field "%s" on %s.', $name, $className),
                     ];
                 } else {
@@ -211,6 +214,7 @@ class WriteApplicator
                         'code' => ErrorCode::UNKNOWN_FIELD->value,
                         'message' => sprintf('Ignored unknown field "%s".', $name),
                         'field' => $name,
+                        'class' => $className,
                     ];
                 }
                 continue;
@@ -231,6 +235,7 @@ class WriteApplicator
                 $problems[] = [
                     'field' => $name,
                     'code' => ErrorCode::READONLY_FIELD->value,
+                    'class' => $className,
                     'message' => sprintf('Field "%s" is not writable via the content API.', $name),
                 ];
                 continue;
@@ -250,6 +255,7 @@ class WriteApplicator
                 $problems[] = [
                     'field' => $name,
                     'code' => ErrorCode::READONLY_FIELD->value,
+                    'class' => $className,
                     'message' => sprintf('Field "%s" is not writable via the content API.', $relationName . 'Class'),
                 ];
                 continue;
@@ -774,6 +780,7 @@ class WriteApplicator
                 if (!in_array($key, $known, true)) {
                     $problems[] = [
                         'code' => ErrorCode::UNKNOWN_FIELD->value,
+                        'class' => $className,
                         'message' => sprintf('Relation "%s" has no extra field "%s".', $relation, $key),
                         'field' => sprintf('%s.extraFields.%s', $relation, $key),
                     ];

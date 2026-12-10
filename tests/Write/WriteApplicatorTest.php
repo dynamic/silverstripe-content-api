@@ -305,4 +305,44 @@ class WriteApplicatorTest extends SapphireTest
             $this->assertSame(ErrorCode::READONLY_FIELD, $error->getErrorCode());
         }
     }
+
+    /**
+     * #286: a field-problem entry names the field and the code, but a
+     * client that has to render a correction needs to know WHICH class the
+     * entry was checked against — the same field name resolves differently
+     * on different records. `class` is the record's ClassName, present on
+     * both codes this issue names.
+     */
+    public function testFieldProblemDetailsCarryTheRecordClass(): void
+    {
+        $applicator = WriteApplicator::create();
+
+        // UNKNOWN_FIELD: a payload key that is neither a db field nor a
+        // relation on the record.
+        try {
+            $applicator->applyFields(ApiTestPolyObject::create(), ['NoSuchField' => 'x'], []);
+            $this->fail('Expected an ApiError for an unknown field key.');
+        } catch (ApiError $error) {
+            $this->assertSame(ErrorCode::UNKNOWN_FIELD, $error->getErrorCode());
+            $details = $error->getDetails();
+            $this->assertSame('NoSuchField', $details[0]['field']);
+            $this->assertSame(ApiTestPolyObject::class, $details[0]['class']);
+        }
+
+        // READONLY_FIELD: a polymorphic has_one's {Name}Class column, which
+        // only the trusted channel may set (#25).
+        try {
+            $applicator->applyFields(
+                ApiTestPolyObject::create(),
+                ['OwnerClass' => ApiTestCascadeObject::class],
+                []
+            );
+            $this->fail('Expected an ApiError for a direct polymorphic class-column write.');
+        } catch (ApiError $error) {
+            $this->assertSame(ErrorCode::READONLY_FIELD, $error->getErrorCode());
+            $details = $error->getDetails();
+            $this->assertSame('OwnerClass', $details[0]['field']);
+            $this->assertSame(ApiTestPolyObject::class, $details[0]['class']);
+        }
+    }
 }
