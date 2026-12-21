@@ -5,7 +5,16 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-21
+
+Three features and two fixes since 2.9.0. **Behavior changes** are called out in their
+entries; the main ones are listed in the release notes.
+
 ### Added
+- **(#286)** `UNKNOWN_FIELD` and `READONLY_FIELD` details from `WriteApplicator` now include the
+  record's `class`, so a client can resolve that class's writable fields instead of guessing from
+  the field name. The lenient `UNKNOWN_FIELD` warning is covered by tests. The `extraFields`
+  `UNKNOWN_FIELD` entry carries no class.
 - **(#288)** `GET schema` / `GET schema/site` now report `moduleVersion` (Composer's version of
   the installed module, `null` when Composer cannot report it) and `specVersion` (the top-level
   `version` of the shipped `schema/endpoints.json`). A consumer that pins its own copy of the
@@ -1576,6 +1585,7 @@ Initial release: token auth, class registry, read/write CRUD, publish orchestrat
 batch operations, atomic page compositions, asset upload/read, schema introspection,
 color tokens, and apply-template.
 
+[2.10.0]: https://github.com/dynamic/silverstripe-content-api/compare/2.9.0...2.10.0
 [2.9.0]: https://github.com/dynamic/silverstripe-content-api/compare/2.8.0...2.9.0
 [2.8.0]: https://github.com/dynamic/silverstripe-content-api/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/dynamic/silverstripe-content-api/compare/2.6.0...2.7.0
